@@ -226,9 +226,17 @@ def amo_token(key, secret, now=None, jti=None):
     return (header + b"." + payload + b"." + signature).decode()
 
 
+def command_env():
+    """Give gh the Actions token. A shell that already has GH_TOKEN keeps it."""
+    env = os.environ.copy()
+    if not env.get("GH_TOKEN") and env.get("GITHUB_TOKEN"):
+        env["GH_TOKEN"] = env["GITHUB_TOKEN"]
+    return env
+
+
 def run(cmd):
     print("+", " ".join(cmd), flush=True)
-    subprocess.check_call(cmd, cwd=ROOT)
+    subprocess.check_call(cmd, cwd=ROOT, env=command_env())
 
 
 def git(args):

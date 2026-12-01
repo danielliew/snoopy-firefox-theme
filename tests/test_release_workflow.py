@@ -415,6 +415,25 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.assertNotIn("publish.py userchrome", ci)
         self.assertIn("uv run test-release-workflow.py", ci)
 
+    def test_actions_token_authenticates_gh_without_replacing_a_local_one(self):
+        saved_actions = os.environ.get("GITHUB_TOKEN")
+        saved_gh = os.environ.get("GH_TOKEN")
+        try:
+            os.environ["GITHUB_TOKEN"] = "actions-token"
+            os.environ.pop("GH_TOKEN", None)
+            self.assertEqual(publish.command_env()["GH_TOKEN"], "actions-token")
+            os.environ["GH_TOKEN"] = "local-token"
+            self.assertEqual(publish.command_env()["GH_TOKEN"], "local-token")
+        finally:
+            if saved_actions is None:
+                os.environ.pop("GITHUB_TOKEN", None)
+            else:
+                os.environ["GITHUB_TOKEN"] = saved_actions
+            if saved_gh is None:
+                os.environ.pop("GH_TOKEN", None)
+            else:
+                os.environ["GH_TOKEN"] = saved_gh
+
     def test_listed_build_and_foreign_hosts_do_not_receive_the_token(self):
         os.environ["WEB_EXT_API_KEY"] = "user:1:2"
         os.environ["WEB_EXT_API_SECRET"] = "super-secret-value"
