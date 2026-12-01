@@ -31,6 +31,9 @@ jobs:
     name: Publish GitHub release
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # The runner does not export GITHUB_TOKEN, and gh will not start without GH_TOKEN.
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
         with:

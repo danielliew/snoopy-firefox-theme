@@ -401,6 +401,7 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.assertIn("timeout-minutes: 20", text)
         self.assertIn("cancel-in-progress: false", text)
         self.assertIn("contents: write", text)
+        self.assertIn("GH_TOKEN: ${{ github.token }}", text)
         self.assertNotIn("id-token:", text)
         self.assertNotIn("macos-", text)
         self.assertIn('test "$GITHUB_REF" = "refs/heads/main"', text)
