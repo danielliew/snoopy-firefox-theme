@@ -398,10 +398,18 @@ def run(label, extra_prefs, failures, dark=False):
         m.execute_script("SidebarController._state.launcherExpanded = false;")
         time.sleep(1)
         collapsed_x = m.execute_script(icon_x)
+        icon_offset = m.execute_script("""
+          const tab = gBrowser.selectedTab;
+          const bg = tab.querySelector('.tab-background').getBoundingClientRect();
+          const icon = tab.querySelector('.tab-icon-stack').getBoundingClientRect();
+          return Math.abs((icon.left + icon.width / 2) - (bg.left + bg.width / 2));
+        """)
         m.execute_script("SidebarController._state.launcherExpanded = true;")
         time.sleep(1)
         expect(f"Tab icons keep their inset when the sidebar toggles ({expanded_x}px / {collapsed_x}px)",
                expanded_x, collapsed_x, True)
+        expect(f"Collapsed tab icons are centered in the tab background ({icon_offset}px off)",
+               icon_offset < 1, True, True)
 
         inline_margins = m.execute_script("""
           const box = document.getElementById('tabbrowser-tabbox');

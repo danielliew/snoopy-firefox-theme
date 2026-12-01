@@ -231,21 +231,25 @@
    matches so tabs and icons keep their inset when the sidebar toggles.
    ::part() doesn't match from user sheets, so the scrollbar can't be hidden.
    Scoped to the sidebar so collapsing restyles only the sidebar, not the window.
-   Firefox derives these from the margin on :root, so they're recomputed here. */
+   Firefox resolves collapsed width on :root, so the wider margin and the values
+   derived from it are recomputed here. Icon padding is half of
+   (collapsed width − icon size); that width has to use --tab-margin-inline-inner,
+   the margin on .tab-background. A different variable leaves the background at
+   Firefox's margin and parks the icon to the right of it. */
 :root:not([uidensity="touch"]) sidebar-main {
-  --tab-inner-inline-margin: 13px !important;
-  --tab-collapsed-width: calc(var(--tab-collapsed-background-width) + 2 * var(--tab-inner-inline-margin)) !important;
-  --sidebar-launcher-button-padding-inline: var(--tab-inner-inline-margin) !important;
+  --tab-margin-inline-inner: 13px !important;
+  --tab-collapsed-width: calc(var(--tab-collapsed-background-width) + 2 * var(--tab-margin-inline-inner)) !important;
+  --sidebar-launcher-button-padding-inline: var(--tab-margin-inline-inner) !important;
 }
 
 :root[uidensity="compact"] sidebar-main {
-  --tab-inner-inline-margin: 15px !important;
+  --tab-margin-inline-inner: 15px !important;
 }
 
 /* Expanded sidebar: tab icons sit where they do when collapsed (centered in the
    collapsed tab background), leaving room for the container bar. */
 #tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab {
-  --tab-inline-padding: calc(var(--tab-inner-inline-margin) + (var(--tab-collapsed-background-width) - 16px) / 2) !important;
+  --tab-padding-inline: calc((var(--tab-collapsed-width) - var(--icon-size)) / 2) !important;
 }
 
 /* ---------- Settings ----------
