@@ -146,9 +146,10 @@ Also need the userChrome extras.
 Uses [uv](https://docs.astral.sh/uv/) (`brew install uv`); it installs Python and the dependencies on first run.
 
 ```sh
-uv run build.py          # build images, sprites.css, and the unsigned dist/snoopy-vertical.xpi
-uv run build.py check    # committed files match the source and stay under the size budgets
-uv run build.py bundle   # build, then collect dist/release/ (signed theme + userChrome.zip)
+uv run build.py                      # build images, sprites.css, and the unsigned dist/snoopy-vertical.xpi
+uv run build.py check                # committed files match the source and stay under the size budgets
+uv run build.py bundle               # build, then collect dist/release/ (signed theme + userChrome.zip)
+uv run test-release-workflow.py      # version rules and the offline release workflow
 ```
 
 `build` writes `theme/images/header.png`, the 2x (Retina) animations in `userChrome/assets/` (converted to Notion-style black-and-white line art, with half-speed copies in `slow/` and still frames in `still/`; color versions in `color/`, and a line-art cart in `ink/`), `userChrome/sprites.css` (the CSS that picks a file for each speed and color setting), the README previews in `docs/showcase/`, and `dist/snoopy-vertical.xpi`. Source art lives in `source/`; sizes and frame-rate caps are constants at the top of `build.py`.
@@ -157,12 +158,13 @@ Install [oxipng](https://github.com/shssoichiro/oxipng) (`brew install oxipng`) 
 
 ### Automated checks (CI)
 
-GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these on every push to `main`, every pull request, every Monday (to catch a new Firefox release breaking userChrome), and on demand from the Actions tab. Public repos run them for free. GitHub pauses the Monday run after 60 days without commits; re-enable it from the Actions tab.
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these on every push to `main`, every pull request, every Monday (to catch a new Firefox release breaking userChrome), and on demand from the Actions tab. Public repos run them for free. GitHub pauses the Monday run after 60 days without commits; re-enable it from the Actions tab. Signing and the GitHub release are a separate workflow, started by hand: [Release](#release).
 
 ```sh
 uv run build.py check                              # committed images and sprites.css match the source; size budgets
 npx web-ext lint --source-dir theme --self-hosted  # Mozilla's manifest and theme validation
 uv run tests/verify_userchrome.py                  # userChrome in a throwaway headless Firefox
+uv run test-release-workflow.py                    # version rules and the offline release workflow
 sh -n install.sh                                   # installer syntax only
 ```
 
@@ -202,40 +204,37 @@ To work on the userChrome extras, link the repo folder as your profile's `chrome
 
 ## Release
 
-The theme is self-distributed: Mozilla signs it as an unlisted add-on, the signed file is attached to a GitHub release, and installed copies auto-update through `updates.json` (the manifest's `update_url`). Signing needs Node.js (`brew install node`) and an [AMO API key](https://addons.mozilla.org/developers/addon/api/key/). Keep the key out of the repo and chat; export it in your shell only.
+Publishing runs in [`.github/workflows/release.yml`](.github/workflows/release.yml) when you start it from the Actions tab, on `main`. CI stays lint and tests. Do the [manual checks](#manual-checks-before-a-release) on a Mac before starting a release; the workflow runs on Linux and cannot see macOS rendering.
 
-1. Bump `version` in `theme/manifest.json` ([semver](https://semver.org); AMO rejects a version it has already signed).
-2. Build and lint (`--self-hosted` allows the `update_url`):
+The job is the standard `ubuntu-latest` runner with a 20-minute limit. GitHub Free includes that runner for public repositories. The workflow has no schedule, stores nothing in Actions artifacts, and leaves macOS runners unused.
 
-   ```sh
-   uv run build.py
-   npx web-ext lint --source-dir theme --self-hosted
-   ```
+The theme stays **unlisted**. Mozilla signs the file, the release carries `snoopy-vertical.xpi` and `userChrome.zip`, and installed copies update from `updates.json`. The Try it link and `install.sh` keep using `releases/latest/download/`. The manifest keeps its `update_url`. One add-on id can have listed and unlisted versions, but the version numbers cannot overlap, and a listed file cannot include `update_url`. This workflow signs the unlisted file the GitHub install already uses.
 
-3. Test with **Load Temporary Add-on…** (see above) and go through [Manual checks before a release](#manual-checks-before-a-release).
-4. Sign (takes a few minutes):
+A page on addons.mozilla.org needs a license from Peanuts Worldwide LLC for the artwork and the Snoopy name. The [Firefox Add-on Distribution Agreement](https://extensionworkshop.com/documentation/publish/firefox-add-on-distribution-agreement/) requires that license, including permission for Mozilla to distribute a listed add-on. A free fan project still needs it. AMO search includes Snoopy Vertical after that license and a listed submission. Until then the install path is GitHub.
 
-   ```sh
-   export WEB_EXT_API_KEY='user:…' WEB_EXT_API_SECRET='…'
-   npx web-ext sign --source-dir theme --channel unlisted --artifacts-dir dist/signed
-   ```
+### One-time setup
 
-5. Add the new version to the top of the `updates` list in `updates.json`, with `update_link` set to `https://github.com/danielliew/snoopy-firefox-theme/releases/download/vX.Y.Z/snoopy-vertical.xpi`.
-6. Commit, tag, and push:
+Create an [AMO API key](https://addons.mozilla.org/developers/addon/api/key/) and store it as Actions secrets. `gh secret set` prompts for the value, so it stays out of the repo, the workflow file, the logs, and chat.
 
-   ```sh
-   git add -A && git commit -m "Release vX.Y.Z"
-   git tag vX.Y.Z
-   git push --follow-tags
-   ```
+```sh
+gh secret set WEB_EXT_API_KEY
+gh secret set WEB_EXT_API_SECRET
+```
 
-7. Bundle and publish the GitHub release. `bundle` copies the signed file for the manifest's version to `dist/release/snoopy-vertical.xpi` (the name the Try it link and installer expect) and zips `userChrome/`:
+### Theme release
 
-   ```sh
-   uv run build.py bundle
-   gh release create vX.Y.Z dist/release/snoopy-vertical.xpi dist/release/userChrome.zip --title "vX.Y.Z" --notes "…"
-   ```
+Bump `version` in `theme/manifest.json` when the signed theme changes ([semver](https://semver.org)). AMO rejects a version it has already signed, and the git tag, the manifest version, and `updates.json` share one number line. Tags `v1.7.0` through `v1.17.11` are taken: those releases shipped userChrome while the manifest stayed at `1.6.0`, the last signed theme. `v1.18.0` is the dark companion and is already released. The next theme version is the next number AMO has not signed.
 
-Signed files in `dist/` are not committed. Re-download any past signed version from the add-on's page in the [Developer Hub](https://addons.mozilla.org/developers/addons).
+1. Do the manual Mac checks.
+2. Commit the manifest bump and push `main`. Leave `updates.json` unchanged. The job adds that line after `snoopy-vertical.xpi` is downloadable. If the line is already on `main`, the job stops and leaves the repo as it is.
+3. Actions → **Release** → **Run workflow** on `main`, kind **theme**. Release notes are optional.
 
-Changes under `userChrome/` alone don't need a new signed theme or version bump: go through the manual checks that apply, run `uv run build.py bundle` (it reuses the last signed theme) and publish a release so `userChrome.zip` and the installer stay current.
+The job lints with `--self-hosted`, signs with `web-ext sign --channel unlisted` using the Actions secrets, and publishes both files. It zips the committed `userChrome/` folder and does not rebuild images. Signed files in `dist/` are not committed. The job then makes one commit, `updates.json` only: `Point installed copies at the vX.Y.Z theme.` After that commit, **about:addons** → gear → **Check for Updates** can move an installed copy onto the new version.
+
+Re-download a past signed file from the add-on's page in the [Developer Hub](https://addons.mozilla.org/developers/addons). `uv run build.py bundle` still assembles `dist/release/` locally when `dist/signed/` already has the xpi; publishing itself is the workflow.
+
+### userChrome-only release
+
+A `userChrome/` change ships a new `userChrome.zip` and the previous release's signed xpi. The manifest stays put, `updates.json` stays put, and the job does not call AMO. The tag is the next free patch after the highest existing tag, skipping the manifest version and every version in `updates.json`, so it cannot reuse `v1.7.0`–`v1.17.11` or the theme version waiting to be signed.
+
+Push the `userChrome/` change to `main`, do the manual checks that apply, then run **Release** with kind **userchrome**.

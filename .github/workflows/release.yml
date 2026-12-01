@@ -1,0 +1,54 @@
+# Public repository, standard Ubuntu runner: included in GitHub Free.
+# Started by hand. Pushes to main and the Monday CI cron do not publish.
+# macOS runners are billed on private repositories and are not used here.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "theme signs the unlisted add-on; userchrome reuses the last signed theme"
+        type: choice
+        required: true
+        options:
+          - theme
+          - userchrome
+      notes:
+        description: "Release notes (optional)"
+        type: string
+        required: false
+        default: ""
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish GitHub release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Require main
+        run: test "$GITHUB_REF" = "refs/heads/main"
+
+      - name: Publish theme
+        if: inputs.kind == 'theme'
+        env:
+          RELEASE_NOTES: ${{ inputs.notes }}
+          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
+        run: python3 publish.py theme
+
+      - name: Publish userChrome
+        if: inputs.kind == 'userchrome'
+        env:
+          RELEASE_NOTES: ${{ inputs.notes }}
+        run: python3 publish.py userchrome
