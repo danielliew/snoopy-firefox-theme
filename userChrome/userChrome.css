@@ -52,8 +52,39 @@
   --lwt-additional-images: none !important;
 }
 
-/* Paper and ink colors only apply while Firefox's interface is light (the Snoopy theme
-   keeps it light). With a dark theme the sprites stay but Firefox's colors are kept. */
+/* Paper chrome applies only while Firefox's interface is light. In dark mode the
+   theme supplies the colors. The selected tab still gets the same comic offset
+   edge, in Woodstock yellow instead of ink. */
+@media (prefers-color-scheme: dark) and (forced-colors: none) {
+  :root {
+    --tab-border-radius: 6px !important;
+    --tab-border: 1.5px solid var(--tab-border-color) !important;
+    --tab-border-color-selected: #f6c544 !important;
+    --tab-box-shadow-selected: 2px 2px 0 #f6c544 !important;
+  }
+
+  /* Same inset page card as light mode. The edge is Woodstock yellow. */
+  :root:not([inDOMFullscreen]) #browser {
+    padding-inline-end: 8px;
+
+    &:has(> #tabbrowser-tabbox[sidebar-positionend]) {
+      padding-inline: 8px 0;
+    }
+  }
+
+  :root:not([inDOMFullscreen]) #tabbrowser-tabbox {
+    margin-block: 0 8px !important;
+    border: 1px solid #f6c544 !important;
+    border-radius: 8px !important;
+    overflow: clip !important;
+
+    > #tabbrowser-tabpanels > :not(.split-view-panel) .browserContainer {
+      border: none !important;
+      border-radius: 0 !important;
+    }
+  }
+}
+
 @media (prefers-color-scheme: light) and (forced-colors: none) {
   :root {
     /* Vertical tabs: paper strip, hover tint, selected tab as an inked comic panel. */

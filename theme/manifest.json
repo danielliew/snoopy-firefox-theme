@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "Snoopy Vertical",
-  "version": "1.6.0",
-  "description": "Snoopy theme reworked for vertical tabs.",
+  "version": "1.18.0",
+  "description": "Snoopy theme reworked for vertical tabs. Dark mode uses a black, charcoal, and Woodstock-yellow companion.",
   "theme": {
     "images": {
       "additional_backgrounds": ["images/header.png"]
@@ -38,6 +38,49 @@
       "sidebar_border": "#e8dcc0",
       "sidebar_highlight": "#ffffff",
       "sidebar_highlight_text": "#37352f"
+    }
+  },
+  "dark_theme": {
+    "images": {
+      "additional_backgrounds": ["images/header.png"]
+    },
+    "properties": {
+      "additional_backgrounds_alignment": ["center top"],
+      "additional_backgrounds_tiling": ["no-repeat"]
+    },
+    "colors": {
+      "frame": "#141311",
+      "frame_inactive": "#141311",
+      "tab_background_text": "#d4cdc0",
+      "tab_selected": "#2a2723",
+      "tab_text": "#f3eee4",
+      "tab_line": "#f6c544",
+      "toolbar": "rgba(255, 255, 255, 0)",
+      "toolbar_text": "#e6e0d4",
+      "icons": "#e6e0d4",
+      "icons_attention": "#f6c544",
+      "button_background_hover": "rgba(230, 224, 212, 0.12)",
+      "button_background_active": "rgba(230, 224, 212, 0.18)",
+      "toolbar_field": "#24211c",
+      "toolbar_field_text": "#e6e0d4",
+      "toolbar_field_border": "#3f3b34",
+      "toolbar_field_focus": "#2c2924",
+      "toolbar_field_text_focus": "#f3eee4",
+      "toolbar_field_border_focus": "#f6c544",
+      "toolbar_field_highlight": "#f6c544",
+      "toolbar_field_highlight_text": "#1c1a16",
+      "popup": "#1f1d1a",
+      "popup_text": "#e6e0d4",
+      "popup_border": "#3f3b34",
+      "popup_highlight": "#f6c544",
+      "popup_highlight_text": "#1c1a16",
+      "toolbar_top_separator": "rgba(0, 0, 0, 0)",
+      "toolbar_bottom_separator": "rgba(230, 224, 212, 0.12)",
+      "sidebar": "#141311",
+      "sidebar_text": "#e6e0d4",
+      "sidebar_border": "#2e2b26",
+      "sidebar_highlight": "#f6c544",
+      "sidebar_highlight_text": "#1c1a16"
     }
   },
   "browser_specific_settings": {

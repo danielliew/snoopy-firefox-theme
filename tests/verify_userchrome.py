@@ -258,7 +258,7 @@ def run(label, extra_prefs, failures, dark=False):
         if dark:
             expect("dark mode keeps Firefox's toolbar color", "paper" if s["navbarBg"] == PAPER else "kept", "kept", True)
             expect("dark mode keeps Firefox's tab text", "ink" if s["tabText"] == "#37352f" else "kept", "kept", True)
-            expect("dark mode keeps Firefox's content corners", s["tabboxRadius"], "0px", True)
+            expect("Yellow inset page card", s["tabboxRadius"], "8px", True)
         else:
             expect("Paper nav bar", s["navbarBg"], PAPER, True)
             expect("White URL bar", s["urlbarBg"], "rgb(255, 255, 255)", True)

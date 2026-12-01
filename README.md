@@ -44,7 +44,7 @@ Firefox theme based on [Snoopy (animated)](https://addons.mozilla.org/firefox/ad
 
 It has two parts:
 
-- **Theme** (the link above): Peanuts colors (paper tab sidebar, inked selected tab and URL bar) and a black-and-white Snoopy animation. Signed by Mozilla and updates automatically.
+- **Theme** (the link above): Peanuts colors (paper tab sidebar, inked selected tab and URL bar) and a black-and-white Snoopy animation. In dark mode the same theme switches to near-black and charcoal, with Woodstock yellow on the selected tab, focus, and highlights. Signed by Mozilla and updates automatically.
 - **userChrome extras** (optional): CSS for what themes can't do: sprites beside the URL bar, live settings, a Charlie Brown zigzag on the Cmd+F find bar, a paper toolbar with a white Notion-style URL bar and menus, the page as a rounded card, Notion-style scrollbars, a Peanuts new tab page, error pages, Reader View, and PDF viewer, developer signals, matching DevTools, and easter eggs.
 
 Peanuts characters and artwork © Peanuts Worldwide LLC. This is a non-commercial fan project. Animations from the official [Peanuts GIPHY account](https://giphy.com/peanuts): [sleeping](https://giphy.com/gifs/2rJw85F0vFJN0SLn3X), [happy dance](https://giphy.com/gifs/7xIMPoVGL2yzu), [doghouse](https://giphy.com/gifs/SvKTWdJjUDcklNyQ0k), [dozing](https://giphy.com/gifs/FDyb54WxxoKoMm98hG), [reading](https://giphy.com/gifs/C0L6c8KLHAiY0), [Joe Cool's Listening Lounge](https://giphy.com/gifs/JADkTNzBIj1QY4yJgy), skateboarding ([1](https://giphy.com/gifs/29p0L1NemEYmcPZmrZ), [2](https://giphy.com/gifs/LUzkvDDdeB8f8eB2QY), [3](https://giphy.com/gifs/aixTCnT8OrlCOxlBKJ)), Christmas dancing ([1](https://giphy.com/stickers/3L9j3SHxQkP1TM2jRJ), [2](https://giphy.com/stickers/aMa2UHCqoReRkwq7wc)), [guitar solo](https://giphy.com/gifs/13YkBrhLJdziXm), [Flying Ace](https://giphy.com/gifs/idM8O5ljn5o40), [Woodstock](https://giphy.com/stickers/jptAHfCnH8rSgVSjcE), [it's getting crowded](https://giphy.com/stickers/Mj6ph7ZnjUfb7NcyUx), [line drive](https://giphy.com/stickers/176RYtzz0pQid77UVA), [Schroeder](https://giphy.com/gifs/m21MSefe0wnHW), [Lucy's booth](https://giphy.com/stickers/XTOMWfzCojbgGOhkic). The code is [MIT licensed](LICENSE); the artwork isn't covered by it.
@@ -134,7 +134,7 @@ Also need the userChrome extras.
 ## Requirements and limitations
 
 - **Firefox 137 or newer** for the settings (including ESR 140); built and tested on Firefox 157 with vertical tabs. The theme alone works on any recent Firefox.
-- The paper-and-ink colors apply only while Firefox's interface is light, which the Snoopy theme guarantees. With a dark theme, the extras keep the sprites but leave Firefox's colors alone, so nothing turns unreadable.
+- The paper-and-ink extras apply only while Firefox's interface is light. In dark mode the theme's companion (near-black, charcoal, and Woodstock yellow) supplies the chrome colors; the extras keep the sprites and leave those colors alone, so nothing turns unreadable.
 - Websites still follow your system's dark mode. Their dark-mode favicons (often white) get a thin ink outline so they stay visible on the paper; Firefox's own icons are left alone.
 - userChrome.css styles Firefox's internals, which Mozilla doesn't support and can change in any release. CI runs the headless Firefox test against the latest Firefox every week to catch breakage early.
 - The installer covers macOS and Linux; Windows uses the manual steps.
@@ -191,7 +191,7 @@ Find the profile folder in `about:support` → **Profile Folder**, then:
   - A new tab (doghouse logo on paper; the test can't render the real new tab page), a private window (Flying Ace), a download (chirping Woodstock), and `http://snoopy.invalid` (Charlie Brown's line drive).
   - Compact density (**Customize Toolbar…** → **Density**).
 - **Animations**: Snoopy types, then sleeps and the doghouse dozes when another app is focused. He dances while a page loads, Joe Cool takes over while a tab plays sound (and Snoopy returns when it's muted), and the skater rolls across each new tab. Toggle each `snoopy.*` pref in `about:config`; changes apply instantly.
-- **Dark mode**: switch macOS to Dark and set Firefox's theme to **System auto** in about:addons. Sprites stay, Firefox's own colors and corners return, and nothing turns unreadable.
+- **Dark mode**: enable Snoopy Vertical, then switch macOS to Dark (Auto follows the schedule). The chrome goes near-black and charcoal, with Woodstock yellow on the selected tab, the page edge, the focused URL bar, and highlights. Sprites stay on that dark chrome. The paper toolbar, white URL bar, and paper page edge stay on the light scheme.
 - **After a failed Monday run**: a new Firefox renamed or restyled something. Update Firefox locally, rerun `uv run tests/verify_userchrome.py`, and fix the selectors it reports.
 
 Delete the test profile afterwards with `about:profiles`.
