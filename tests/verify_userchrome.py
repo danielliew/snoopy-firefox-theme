@@ -82,6 +82,8 @@ return {
   sidebarPadding: style("#vertical-tabs").paddingBottom,
   navbarBg: style("#nav-bar").backgroundColor,
   urlbarBg: style("#urlbar > .urlbar-background").backgroundColor,
+  urlbarBorder: style("#urlbar > .urlbar-background").borderTopWidth + " " + style("#urlbar > .urlbar-background").borderTopStyle + " " + style("#urlbar > .urlbar-background").borderTopColor,
+  tabHover: style(":root").getPropertyValue("--tab-background-color-hover").trim(),
   tabboxRadius: style("#tabbrowser-tabbox").borderTopLeftRadius,
   tabText: style(".tabbrowser-tab").getPropertyValue("--tab-text-color").trim(),
   local: style("#identity-box", "::after").content,
@@ -259,6 +261,9 @@ def run(label, extra_prefs, failures, dark=False):
             expect("dark mode keeps Firefox's toolbar color", "paper" if s["navbarBg"] == PAPER else "kept", "kept", True)
             expect("dark mode keeps Firefox's tab text", "ink" if s["tabText"] == "#37352f" else "kept", "kept", True)
             expect("Yellow inset page card", s["tabboxRadius"], "8px", True)
+            expect("Charcoal URL bar", s["urlbarBg"], "rgb(36, 33, 28)", True)
+            expect("Quiet edge on the dark URL bar", s["urlbarBorder"], "1px solid rgb(63, 59, 52)", True)
+            expect("Dark tab hover", s["tabHover"], "#1f1d1a", True)
         else:
             expect("Paper nav bar", s["navbarBg"], PAPER, True)
             expect("White URL bar", s["urlbarBg"], "rgb(255, 255, 255)", True)
@@ -514,8 +519,10 @@ def run(label, extra_prefs, failures, dark=False):
             expect("Paper PDF viewer toolbar", pdf_toolbar, PAPER, True)
         m.set_context(m.CONTEXT_CHROME)
 
-        if not dark:
-            border = m.execute_script("return getComputedStyle(document.getElementById('appMenu-popup')).getPropertyValue('--panel-border-color').trim();")
+        border = m.execute_script("return getComputedStyle(document.getElementById('appMenu-popup')).getPropertyValue('--panel-border-color').trim();")
+        if dark:
+            expect("Yellow edge on Firefox's menus", border, "#f6c544", True)
+        else:
             expect("Ink edge on Firefox's menus", border, "#37352f", True)
 
         m.execute_script("window.snoopyPianoTab = gBrowser.addTrustedTab('about:blank');")
@@ -539,7 +546,7 @@ def run(label, extra_prefs, failures, dark=False):
         time.sleep(0.5)
         zigzag = m.execute_script("return getComputedStyle(gBrowser.getCachedFindBar()).backgroundImage;")
         if dark:
-            expect("dark mode skips the find bar zigzag", zigzag, "none", True)
+            expect("Zigzag on the dark find bar", zigzag, "svg")
         else:
             expect("Zigzag on find bar", zigzag, "svg")
         lucy = m.execute_script("return getComputedStyle(gBrowser.getCachedFindBar(), '::after').backgroundImage;")

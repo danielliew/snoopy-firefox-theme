@@ -117,7 +117,7 @@ Also need the userChrome extras. These live in `userContent.css`, since Firefox 
 - **Error pages** ("Server Not Found", offline, and the like): paper background in light mode, and Charlie Brown getting knocked over by a line drive in place of the fox, captioned "It was a dark and stormy night…"
 - **Reader View**: paper and ink in the light color scheme, with Snoopy reading above the title (also on sepia and gray). Dark and custom schemes keep Firefox's colors.
 - **PDF viewer**: paper toolbar and sidebar around the white pages in light mode.
-- **Menus**: Firefox's own menus (main menu, extensions, downloads) become white Notion popovers with an ink edge. macOS draws right-click and dropdown menus itself, so those stay native.
+- **Menus**: Firefox's own menus (main menu, extensions, downloads) become rounded popovers with a comic edge: ink on the light scheme, Woodstock yellow on the dark one. macOS draws right-click and dropdown menus itself, so those stay native.
 - **Scrollbars**: thin, Notion warm-gray scrollbars in the browser and on web pages. This is the one thing that reaches websites, and only those that don't style their own scrollbars.
 
 ## Developer features
@@ -134,7 +134,7 @@ Also need the userChrome extras.
 ## Requirements and limitations
 
 - **Firefox 137 or newer** for the settings (including ESR 140); built and tested on Firefox 157 with vertical tabs. The theme alone works on any recent Firefox.
-- The paper-and-ink extras apply only while Firefox's interface is light. In dark mode the theme's companion (near-black, charcoal, and Woodstock yellow) supplies the chrome colors; the extras keep the sprites and leave those colors alone, so nothing turns unreadable.
+- The paper toolbar, white URL bar, and white menus apply only while Firefox's interface is light. In dark mode the theme supplies near-black and charcoal, and the extras draw the same comic edges in Woodstock yellow on the selected tab, the page card, the URL bar, the find bar, and menus.
 - Websites still follow your system's dark mode. Their dark-mode favicons (often white) get a thin ink outline so they stay visible on the paper; Firefox's own icons are left alone.
 - userChrome.css styles Firefox's internals, which Mozilla doesn't support and can change in any release. CI runs the headless Firefox test against the latest Firefox every week to catch breakage early.
 - The installer covers macOS and Linux; Windows uses the manual steps.
@@ -191,7 +191,7 @@ Find the profile folder in `about:support` → **Profile Folder**, then:
   - A new tab (doghouse logo on paper; the test can't render the real new tab page), a private window (Flying Ace), a download (chirping Woodstock), and `http://snoopy.invalid` (Charlie Brown's line drive).
   - Compact density (**Customize Toolbar…** → **Density**).
 - **Animations**: Snoopy types, then sleeps and the doghouse dozes when another app is focused. He dances while a page loads, Joe Cool takes over while a tab plays sound (and Snoopy returns when it's muted), and the skater rolls across each new tab. Toggle each `snoopy.*` pref in `about:config`; changes apply instantly.
-- **Dark mode**: enable Snoopy Vertical, then switch macOS to Dark (Auto follows the schedule). The chrome goes near-black and charcoal, with Woodstock yellow on the selected tab, the page edge, the focused URL bar, and highlights. Sprites stay on that dark chrome. The paper toolbar, white URL bar, and paper page edge stay on the light scheme.
+- **Dark mode**: enable Snoopy Vertical, then switch macOS to Dark (Auto follows the schedule). The chrome goes near-black and charcoal. Woodstock yellow marks the selected tab and its offset edge, the page card, the URL bar's hover and focus edge, the find-bar zigzag, menu edges, and highlights. Sprites stay. The paper toolbar, white URL bar, and white menus stay on the light scheme.
 - **After a failed Monday run**: a new Firefox renamed or restyled something. Update Firefox locally, rerun `uv run tests/verify_userchrome.py`, and fix the selectors it reports.
 
 Delete the test profile afterwards with `about:profiles`.

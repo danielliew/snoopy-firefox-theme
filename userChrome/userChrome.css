@@ -53,11 +53,12 @@
 }
 
 /* Paper chrome applies only while Firefox's interface is light. In dark mode the
-   theme supplies the colors. The selected tab still gets the same comic offset
-   edge, in Woodstock yellow instead of ink. */
+   theme supplies the colors, and the comic edges are Woodstock yellow. */
 @media (prefers-color-scheme: dark) and (forced-colors: none) {
   :root {
     --tab-border-radius: 6px !important;
+    --tab-background-color-hover: #1f1d1a !important;
+    --tab-border-color-hover: transparent !important;
     --tab-border: 1.5px solid var(--tab-border-color) !important;
     --tab-border-color-selected: #f6c544 !important;
     --tab-box-shadow-selected: 2px 2px 0 #f6c544 !important;
@@ -82,6 +83,30 @@
       border: none !important;
       border-radius: 0 !important;
     }
+  }
+
+  /* Charlie Brown zigzag on a charcoal find bar. */
+  findbar {
+    background-color: #24211c !important;
+    background-image: var(--peanuts-zigzag) !important;
+    background-repeat: repeat-x !important;
+    background-position: left top !important;
+    background-size: 16px 6px !important;
+    padding-top: 6px !important;
+    border-top: none !important;
+  }
+
+  /* Same rounded menus as light mode. The edge is Woodstock yellow.
+     Context and dropdown menus are native on macOS. */
+  panel[type="arrow"] {
+    --panel-background-color: #1f1d1a !important;
+    --panel-text-color: #e6e0d4 !important;
+    --panel-border-color: #f6c544 !important;
+    --panel-border-radius: 8px !important;
+    --panel-menuitem-border-radius: 4px !important;
+    --panel-separator-color: rgba(230, 224, 212, 0.12) !important;
+    --button-background-color-menu-hover: rgba(230, 224, 212, 0.12) !important;
+    --button-text-color-menu-hover: #f3eee4 !important;
   }
 }
 
@@ -592,7 +617,62 @@ sidebar-main[sidebar-ongoing-animations] > #vertical-tabs::after {
   padding-bottom: 4px !important;
 }
 
-/* ---------- URL bar: Notion layout with comic ink ---------- */
+/* ---------- URL bar: Notion layout with a comic edge ---------- */
+
+@media (prefers-color-scheme: dark) and (forced-colors: none) {
+  #urlbar {
+    --comic-border: 1.5px solid #f6c544;
+    --comic-shadow-sm: 2px 2px 0 #f6c544;
+    --comic-shadow-lg: 3px 3px 0 #f6c544, rgba(0, 0, 0, 0.45) 0 9px 24px;
+
+    --urlbar-background-border-radius: 8px !important;
+    --urlbar-background-border-focused: var(--comic-border) !important;
+    --urlbar-background-border-open: var(--comic-border) !important;
+    --urlbar-background-outline-focused: none !important;
+    --urlbar-background-box-shadow-open: var(--comic-shadow-lg) !important;
+    --urlbarview-background-color-hover: rgba(230, 224, 212, 0.12) !important;
+    --urlbarview-background-color-selected: rgba(246, 197, 68, 0.28) !important;
+    --urlbarview-text-color-selected: #f3eee4 !important;
+    --urlbarview-separator-color: rgba(230, 224, 212, 0.12) !important;
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif !important;
+  }
+
+  /* Charcoal field. The quiet edge matches the theme's field border; hover and
+     focus use the same yellow comic stroke as the selected tab. */
+  #urlbar:not([focused], [open]) > .urlbar-background {
+    background-color: #24211c !important;
+    border: 1px solid #3f3b34 !important;
+  }
+
+  #urlbar:not([focused], [open]):hover > .urlbar-background {
+    background-color: #24211c !important;
+    border: var(--comic-border) !important;
+  }
+
+  #urlbar[focused]:not([open]) > .urlbar-background {
+    box-shadow: var(--comic-shadow-sm) !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #urlbar > .urlbar-background {
+      transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease !important;
+    }
+  }
+
+  #urlbar .urlbar-input::placeholder {
+    color: rgba(230, 224, 212, 0.5) !important;
+    opacity: 1 !important;
+  }
+
+  #urlbar .urlbarView-row {
+    border-radius: 4px !important;
+  }
+
+  #urlbar .urlbarView-url,
+  #urlbar .urlbarView-action {
+    color: rgba(230, 224, 212, 0.65) !important;
+  }
+}
 
 @media (prefers-color-scheme: light) and (forced-colors: none) {
   #urlbar {
