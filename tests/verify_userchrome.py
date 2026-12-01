@@ -10,6 +10,7 @@ import functools
 import http.server
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -26,6 +27,9 @@ ROOT = Path(__file__).resolve().parent.parent
 FIREFOX = sys.argv[1] if len(sys.argv) > 1 else "/Applications/Firefox.app/Contents/MacOS/firefox"
 PORT = 2829
 PAPER = "rgb(251, 245, 230)"
+# Firefox 159+ removed --remote-allow-system-access; chrome-scope Marionette
+# requires this env var (see https://firefox-source-docs.mozilla.org/remote/Security.html).
+SYSTEM_ACCESS_ENV = "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS"
 
 BASE_PREFS = {
     "toolkit.legacyUserProfileCustomizations.stylesheets": True,
@@ -36,6 +40,11 @@ BASE_PREFS = {
     "browser.startup.homepage_override.mstone": "ignore",
     "datareporting.policy.dataSubmissionEnabled": False,
 }
+
+
+def firefox_env():
+    """Env for a Firefox that allows Marionette chrome / system access."""
+    return {**os.environ, SYSTEM_ACCESS_ENV: "1"}
 
 SPRING_LAYOUT = {
     "placements": {
@@ -117,10 +126,10 @@ def run(label, extra_prefs, failures, dark=False):
     site = f"http://127.0.0.1:{server.server_port}"
 
     proc = subprocess.Popen(
-        [FIREFOX, "--headless", "--marionette", "--remote-allow-system-access", "--no-remote",
-         "--profile", str(profile)],
+        [FIREFOX, "--headless", "--marionette", "--no-remote", "--profile", str(profile)],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        env=firefox_env(),
     )
 
     def expect(what, actual, wanted, exact=False):
@@ -132,7 +141,13 @@ def run(label, extra_prefs, failures, dark=False):
     try:
         m = Marionette(host="127.0.0.1", port=PORT, startup_timeout=60)
         m.start_session()
-        m.set_context(m.CONTEXT_CHROME)
+        try:
+            m.set_context(m.CONTEXT_CHROME)
+        except Exception as err:
+            raise RuntimeError(
+                f"chrome-scope Marionette needs {SYSTEM_ACCESS_ENV}=1 when launching Firefox "
+                f"(required since Firefox 159): {err}"
+            ) from err
         m.set_window_rect(width=1280, height=800)
         time.sleep(1)
 
